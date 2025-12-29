@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyBooker | Travel the World</title>
+    <style>
+        :root { --blue: #023e8a; --light-blue: #00b4d8; --white: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f4f8; display: flex; justify-content: center; }
+        .mobile-app { width: 100%; max-width: 414px; min-height: 100vh; background: var(--white); overflow-y: auto; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .header { background: var(--blue); color: white; padding: 40px 20px; border-radius: 0 0 30px 30px; text-align: center; }
+        .form-section { padding: 25px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
+        .chip-group { display: flex; gap: 10px; margin-top: 10px; }
+        .chip { flex: 1; padding: 15px; border: 2px solid #ddd; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .chip.active { border-color: var(--blue); background: #eef4ff; color: var(--blue); }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; padding: 15px; background: #f9f9f9; border-radius: 10px; margin-top: 10px; }
+        .footer { padding: 20px; border-top: 1px solid #eee; text-align: center; background: white; position: sticky; bottom: 0; }
+        .btn-confirm { background: var(--blue); color: white; width: 100%; padding: 18px; border: none; border-radius: 15px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        #boarding-pass { display: none; padding: 30px; text-align: center; }
+        .pass-card { border: 2px dashed var(--blue); border-radius: 20px; padding: 20px; margin-top: 20px; background: #fafafa; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-app">
+        <div id="booking-ui">
+            <div class="header">
+                <h2>SkyBooker ✈️</h2>
+                <p>Where is your next adventure?</p>
+            </div>
+
+            <div class="form-section">
+                <div class="input-group">
+                    <label>Destination</label>
+                    <input type="text" id="destination" placeholder="e.g. London, Dubai, Tokyo">
+                </div>
+
+                <label>Select Class</label>
+                <div class="chip-group">
+                    <div class="chip" id="eco" onclick="setPrice('Economy', 100)">Economy</div>
+                    <div class="chip" id="bus" onclick="setPrice('Business', 300)">Business</div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="luggage" onclick="toggleLuggage()">
+                    <label for="luggage" style="margin:0;">Extra Luggage (+20kg) - $50</label>
+                </div>
+            </div>
+
+            <div class="footer">
+                <h3>Total Amount: $<span id="total-display">0</span></h3>
+                <button class="btn-confirm" onclick="bookFlight()">Confirm Booking</button>
+            </div>
+        </div>
+
+        <div id="boarding-pass">
+            <h1 style="color: var(--blue);">Ticket Confirmed! ✅</h1>
+            <div class="pass-card">
+                <p>Destination: <strong id="pass-dest">-</strong></p>
+                <p>Class: <strong id="pass-class">-</strong></p>
+                <p>Luggage: <strong id="pass-luggage">Standard</strong></p>
+                <hr style="border: 1px dashed #ccc;">
+                <p style="font-size: 12px; color: #888;">Please arrive at the gate 60 min before departure.</p>
+            </div>
+            <button class="btn-confirm" style="margin-top:20px; background: #333;" onclick="location.reload()">New Booking</button>
+        </div>
+    </div>
+
+    <script>
+        let basePrice = 0;
+        let luggagePrice = 0;
+        let selectedClass = "";
+
+        function setPrice(className, price) {
+            // UI Toggle
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            document.getElementById(className == 'Economy' ? 'eco' : 'bus').classList.add('active');
+            
+            basePrice = price;
+            selectedClass = className;
+            updateTotal();
+        }
+
+        function toggleLuggage() {
+            // BUG #1: Logic Error - Price adds every click instead of checking if checked/unchecked
+            luggagePrice += 50; 
+            updateTotal();
+        }
+
+        function updateTotal() {
+            document.getElementById('total-display').innerText = basePrice + luggagePrice;
+        }
+
+        function bookFlight() {
+            const dest = document.getElementById('destination').value;
+            
+            // Note: No validation checks here (Bug #2 & #3 for students to find)
+            document.getElementById('pass-dest').innerText = dest;
+            document.getElementById('pass-class').innerText = selectedClass || "Not Selected";
+            document.getElementById('pass-luggage').innerText = document.getElementById('luggage').checked ? "Extra +20kg" : "Standard";
+            
+            document.getElementById('booking-ui').style.display = 'none';
+            document.getElementById('boarding-pass').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
